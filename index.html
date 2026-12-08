@@ -439,6 +439,7 @@ document.documentElement.setAttribute("data-season",/^(winter|spring|summer|autu
 </header>
 
 <div class="wrap" id="app">
+  <div id="gomi-banner" style="display:none;background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px;"></div>
   <div class="status" id="status"><svg viewBox="0 0 14 14"><use href="#mitsuba" width="14" height="14"/></svg><span>読み込み中…</span></div>
   <main id="view"></main>
 </div>
@@ -1361,6 +1362,34 @@ function api(fn,args,opt){return fetch(API,Object.assign({method:"POST",credenti
   setInterval(sync,60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
 
+})();
+</script>
+
+<script>
+/* ごみ出しバナー（新宿区・西早稲田3丁目）: 燃やすごみ=火・金 / 資源=水 / 金属・陶器・ガラスごみ=第1・第3土曜 / 朝8時まで */
+(function(){
+  var HOLIDAYS={"2026-12-31":1,"2027-01-01":1,"2027-01-02":1,"2027-01-03":1};
+  function jstNow(){var n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+540)*60000);}
+  function keyOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function forDay(d){
+    if(HOLIDAYS[keyOf(d)])return[];
+    var dow=d.getDay(),out=[];
+    if(dow===2||dow===5)out.push("燃やすごみ");
+    if(dow===3)out.push("資源");
+    var nth=Math.ceil(d.getDate()/7);
+    if(dow===6&&(nth===1||nth===3))out.push("金属・陶器・ガラスごみ");
+    return out;
+  }
+  var now=jstNow();
+  var tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var t=forDay(now),tm=forDay(tom),parts=[];
+  if(t.length)parts.push("今日は「"+t.join("・")+"」の日です（朝8時までに出してください）");
+  if(tm.length)parts.push("明日は「"+tm.join("・")+"」の日です");
+  if(!parts.length)return;
+  var el=document.getElementById("gomi-banner");
+  if(!el)return;
+  el.textContent="\uD83D\uDDD1 "+parts.join(" ／ ");
+  el.style.display="block";
 })();
 </script>
 </body>
