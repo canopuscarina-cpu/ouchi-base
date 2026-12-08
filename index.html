@@ -440,6 +440,7 @@ document.documentElement.setAttribute("data-season",/^(winter|spring|summer|autu
 
 <div class="wrap" id="app">
   <div id="gomi-banner" style="display:none;background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px;"></div>
+  <div id="gomi-banner-tomorrow" style="display:none;background:#e7f0ff;border:1px solid #7aa5e0;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px;"></div>
   <div class="status" id="status"><svg viewBox="0 0 14 14"><use href="#mitsuba" width="14" height="14"/></svg><span>読み込み中…</span></div>
   <main id="view"></main>
 </div>
@@ -1382,14 +1383,17 @@ function api(fn,args,opt){return fetch(API,Object.assign({method:"POST",credenti
   }
   var now=jstNow();
   var tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-  var t=forDay(now),tm=forDay(tom),parts=[];
-  if(t.length)parts.push("今日は「"+t.join("・")+"」の日です（朝8時までに出してください）");
-  if(tm.length)parts.push("明日は「"+tm.join("・")+"」の日です");
-  if(!parts.length)return;
+  var t=forDay(now),tm=forDay(tom);
   var el=document.getElementById("gomi-banner");
-  if(!el)return;
-  el.textContent="\uD83D\uDDD1 "+parts.join(" ／ ");
-  el.style.display="block";
+  if(el&&t.length){
+    el.textContent="\uD83D\uDDD1 今日は「"+t.join("・")+"」の日です（朝8時までに出してください）";
+    el.style.display="block";
+  }
+  var el2=document.getElementById("gomi-banner-tomorrow");
+  if(el2&&tm.length){
+    el2.textContent="\uD83D\uDDD1 前日アラート：明日は「"+tm.join("・")+"」の日です（明日の朝8時までに出してください）";
+    el2.style.display="block";
+  }
 })();
 </script>
 </body>
